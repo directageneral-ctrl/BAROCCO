@@ -111,7 +111,7 @@
 
 <header id="brand">
   <div class="mark">B</div>
-  <div><h1>BAROCCO</h1><p>BOOTH 6.00 × 6.00 M · WALL 3.00 M · WHITE COUNTER 1.50 × 0.50 × 1.00 M · WHITE RACK 6.00 × 1.20 × 0.55 M</p></div>
+  <div><h1>BAROCCO</h1><p>BOOTH 6.00 × 6.00 M · WALL 3.00 M · WHITE COUNTER 1.50 × 0.50 × 1.00 M · WHITE RACK 6.00 × 1.80 × 0.55 M</p></div>
 </header>
 
 <div id="status"><span class="dot"></span><span id="statusTxt">LOADING HDR ENVIRONMENT</span></div>
@@ -168,8 +168,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
    BAROCCO — 6 × 6 m booth · back wall 6 × 3 m
    Platform: No Platform / 1 Inch / 4 Inch · warm COB perimeter
    White counter 1.50 × 0.50 × 1.00 m · curved top, matches rack
-   Slim white U-rack · 8 cm members · 55 cm deep
-   Wordmark at 2.00 m · toggleable measurement guides
+   Slim white U-rack · 8 cm members · 1.80 m tall · 55 cm deep
+   Wordmark floats clear above the rack · measurement guides
 ============================================================ */
 const BOOT = { W:6, D:6, WALL_H:3 };
 const PLAT_OPTS = { none:0.002, '1in':0.0254, '4in':0.1016 };
@@ -183,8 +183,8 @@ const GOLD = 0xd4af37;
 const WHITE = 0xffffff;
 const COB_WARM = 0xffd2a0;
 const EDGE_R = 0.10;
-const LOGO_Y = 2.0;                            // lowered 50 cm
-const RACK = { W:6.0, H:1.2, T:0.08, PW:0.08, D:0.55 };   // depth +30 cm
+const LOGO_Y = 2.15;                           // clears the 1.80 m rack
+const RACK = { W:6.0, H:1.5, T:0.08, PW:0.08, D:0.55 };
 const RACK_Z = WALL_FRONT + RACK.D/2 + 0.01;
 
 const $ = id => document.getElementById(id);
@@ -568,7 +568,7 @@ const trims = new THREE.InstancedMesh(trimGeo, trimMat, TRIM_X.length);
   trims.instanceMatrix.needsUpdate=true; booth.add(trims);
 }
 
-/* ---- 3D wordmark, 1 inch deep, at 2.00 m ---- */
+/* ---- 3D wordmark, 1 inch deep, floating above the rack ---- */
 function playShape(path, cmds, ox){
   const tx=x=>(x+ox-TOTAL/2)*US, ty=y=>(50-y)*US;
   for(const c of cmds){
@@ -713,7 +713,7 @@ booth.add(counter);
 const decalCounter = decal(1.75,0.75, 0,0.0046,2.5, 0.4, booth);
 
 /* ============================================================
-   SLIM WHITE U-RACK — 8 cm members · 55 cm deep
+   SLIM WHITE U-RACK — 8 cm members · 1.80 m tall · 55 cm deep
 ============================================================ */
 function buildRackGeo(){
   const { W, H:RH, T, PW, D } = RACK;
@@ -753,7 +753,7 @@ const fillDir = new THREE.DirectionalLight(0x8fa3c8, 0.35);
 fillDir.position.set(-6,9,7); scene.add(fillDir);
 
 const key = new THREE.SpotLight(0xffe2b0, 70, 0, 0.5, 0.55, 2);
-key.position.set(4.2,6.1,5.2); key.target.position.set(0,1.8,-2.8);
+key.position.set(4.2,6.1,5.2); key.target.position.set(0,1.9,-2.8);
 key.castShadow=true; key.shadow.mapSize.set(1024,1024);
 key.shadow.bias=-0.0004; key.shadow.normalBias=0.03;
 key.shadow.camera.near=0.5; key.shadow.camera.far=25;
@@ -839,6 +839,7 @@ const dims=new THREE.Group(); dims.visible=false; booth.add(dims);
 {
   const pts=[]; const seg=(a,b)=>pts.push(...a,...b);
   const y0=0.02, zf=3.5, xr=3.5, wz=WALL_Z, wy=3.42, hx=-3.45;
+  const rTop=RACK.H, rLine=RACK.H+0.12;
   /* platform 6 × 6 */
   seg([-3,y0,zf],[3,y0,zf]);  seg([-3,y0,zf-0.12],[-3,y0,zf+0.12]); seg([3,y0,zf-0.12],[3,y0,zf+0.12]);
   seg([xr,y0,-3],[xr,y0,3]);  seg([xr-0.12,y0,-3],[xr+0.12,y0,-3]); seg([xr-0.12,y0,3],[xr+0.12,y0,3]);
@@ -849,9 +850,9 @@ const dims=new THREE.Group(); dims.visible=false; booth.add(dims);
   seg([-0.75,1.10,2.5],[0.75,1.10,2.5]); seg([-0.75,0.98,2.5],[-0.75,1.10,2.5]); seg([0.75,0.98,2.5],[0.75,1.10,2.5]);
   seg([0.95,0,2.5],[0.95,1.0,2.5]);      seg([0.83,0,2.5],[0.95,0,2.5]);         seg([0.83,1.0,2.5],[0.95,1.0,2.5]);
   seg([0.95,y0,2.25],[0.95,y0,2.75]);    seg([0.95,y0,2.25],[0.83,y0,2.25]);     seg([0.95,y0,2.75],[0.83,y0,2.75]);
-  /* rack 6.00 × 1.20 × 0.55 */
-  seg([-3,1.32,RACK_Z],[3,1.32,RACK_Z]); seg([-3,1.20,RACK_Z],[-3,1.32,RACK_Z]); seg([3,1.20,RACK_Z],[3,1.32,RACK_Z]);
-  seg([hx,0,RACK_Z],[hx,1.2,RACK_Z]);    seg([hx-0.12,0,RACK_Z],[hx+0.12,0,RACK_Z]); seg([hx-0.12,1.2,RACK_Z],[hx+0.12,1.2,RACK_Z]);
+  /* rack 6.00 × 1.50 × 0.55 */
+  seg([-3,rLine,RACK_Z],[3,rLine,RACK_Z]); seg([-3,rTop,RACK_Z],[-3,rLine,RACK_Z]); seg([3,rTop,RACK_Z],[3,rLine,RACK_Z]);
+  seg([hx,0,RACK_Z],[hx,rTop,RACK_Z]);     seg([hx-0.12,0,RACK_Z],[hx+0.12,0,RACK_Z]); seg([hx-0.12,rTop,RACK_Z],[hx+0.12,rTop,RACK_Z]);
   seg([xr,y0,WALL_FRONT+0.01],[xr,y0,WALL_FRONT+RACK.D+0.01]);
   seg([xr-0.12,y0,WALL_FRONT+0.01],[xr+0.12,y0,WALL_FRONT+0.01]);
   seg([xr-0.12,y0,WALL_FRONT+RACK.D+0.01],[xr+0.12,y0,WALL_FRONT+RACK.D+0.01]);
@@ -868,8 +869,8 @@ const dims=new THREE.Group(); dims.visible=false; booth.add(dims);
   put('1.50 m', 0, 1.30, 2.5);
   put('1.00 m', 1.32, 0.52, 2.5);
   put('0.50 m', 1.32, 0.14, 2.5);
-  put('6.00 m', 0, 1.46, RACK_Z);
-  put('1.20 m', hx-0.42, 0.6, RACK_Z);
+  put('6.00 m', -2.55, rLine+0.14, RACK_Z);
+  put('1.50 m', hx-0.42, rTop/2, RACK_Z);
   put('0.55 m', xr+0.35, 0.16, RACK_Z);
 }
 let platDimSprite=null;
